@@ -1,0 +1,30 @@
+FROM nvcr.io/nvidia/pytorch:24.03-py3-igpu
+
+# Install dependencies and ROS 2 Humble
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y \
+    curl gnupg2 lsb-release \
+    python3-pip libgl1 libglib2.0-0 \
+    && curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/ros2.list > /dev/null \
+    && apt-get update \
+    && apt-get install -y ros-humble-ros-base ros-humble-rmw-cyclonedds-cpp ros-humble-cv-bridge \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install python packages needed by the node
+RUN pip3 install --no-cache-dir \
+    "transformers==4.40.1" \
+    accelerate \
+    einops \
+    pillow \
+    "numpy<2.0"
+
+# Nvidia L4T PyTorch 2.3.0a0 bug workaround: remove broken flash_attn
+RUN pip3 uninstall -y flash_attn || true
+
+# Create a workspace
+WORKDIR /vlm_ws
+COPY . /vlm_ws/
+
+# Set the entrypoint to run the node directly
+ENTRYPOINT ["/bin/bash", "-c", "source /opt/ros/humble/setup.bash && python3 posture_detector_node_combined.py"]

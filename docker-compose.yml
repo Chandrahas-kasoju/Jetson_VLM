@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  vlm_node:
+    image: vlm_jetson
+    build:
+      context: .
+      dockerfile: Dockerfile.jetson
+      network: host
+    container_name: posture_detector
+    runtime: nvidia
+    network_mode: "host"
+    environment:
+      - DISPLAY=${DISPLAY}
+      - ROS_DOMAIN_ID=0
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - NTFY_TOPIC=${NTFY_TOPIC}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - .:/vlm_ws:rw
+    ipc: host
+    pid: host

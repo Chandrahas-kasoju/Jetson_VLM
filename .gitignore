@@ -1,0 +1,5 @@
+.env
+saved_detections/
+*.png
+*.jpg
+__pycache__/
